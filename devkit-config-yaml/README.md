@@ -52,6 +52,15 @@ Watching is opt-in and monitors the target's parent directory, including atomic-
 
 ## Migrations
 
+For an additive update that keeps an existing document's comments, key order, quoting and line endings, use the separate text-preserving defaults updater before opening the handle:
+
+```java
+List<String> added = YamlDefaultsUpdater.update(path, Map.of(
+    "service", Map.of("enabled", false, "interval-seconds", 30)));
+```
+
+Only absent keys are added; existing values are retained. The result lists added paths. The updater validates the original and updated YAML, refuses duplicate keys, anchors, aliases, incompatible scalar sections and additions inside flow-style mappings, and requires an atomic same-directory replacement. It checks for external changes before replacement. Unsupported documents are left intact; use an explicit migration or manual edit for them. This operation adds defaults only: it does not rename or remove keys or advance `config-version`. Use the versioned migration registry below for changes to existing values. A later `safeRewrite()` still rewrites comments and formatting as described above; reload an already-open handle after an external update.
+
 ```java
 ConfigMigrationRegistry migrations = ConfigMigrationRegistry.builder()
     .register(1, 2, values -> values.move("friends.max-count", "friends.max"))
